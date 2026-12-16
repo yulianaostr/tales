@@ -20,3 +20,16 @@
  #slide.long:not(.custom) #frameTitle{font-size:6cqw;margin:2cqw 0 3cqw}
  #slide.long:not(.custom) #frameText{font-size:max(16px,4.7cqw);line-height:1.55}
 }
+
+/* Retro science-fiction collection for independent readers and older children. */
+#slide.long.teen{background:#122637;grid-template-columns:37% 63%}
+#slide.long.teen>img{padding:1.2cqw 0 1.2cqw 1.2cqw}
+#slide.long.teen #paper{background:radial-gradient(ellipse at 30% 0%,#233d4b,#122637 78%);color:#fff3dd;border:1px solid #63797e}
+#slide.long.teen #paper:before{border-color:#b6b79955}
+#slide.long.teen #chapter{color:#ffb773;letter-spacing:1.8px}
+#slide.long.teen #frameTitle{color:#ffcd8b}
+#slide.long.teen #frameText{font-size:1.65cqw;line-height:1.42}
+@media (orientation:portrait) and (max-width:700px){
+ #slide.long.teen:not(.custom)>img{padding:8px}
+ #slide.long.teen:not(.custom) #frameText{font-size:max(16px,4.7cqw);line-height:1.55}
+}

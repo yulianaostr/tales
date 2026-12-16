@@ -307,7 +307,19 @@ const longRaw = [
 Так два обычных вечера, разделённых огромным космическим расстоянием, вдруг стали почти одним общим вечером.`]
 ]]
 ];
+const longImageOrder={
+ "winter-train":[1,3,3,3,2,4],
+ "mouse-lantern":[1,3,1,1,2,4],
+ "coral-turtle":[1,4,2,2,2,3],
+ "little-cloud":[1,3,3,1,2,4],
+ "bread-dragon":[1,1,2,4,3,3],
+ "three-brothers-boat":[1,4,4,2,2,3],
+ "hedgehog-clock":[1,3,2,2,4,4],
+ "owl-books":[1,4,4,1,2,3],
+ "fox-snowman":[1,2,3,3,3,4],
+ "moon-robot":[3,1,2,2,4,3]
+};
 const longStories=longRaw.map(([id,title,category,age,chapters])=>({
  id,title,category,age,long:true,minutes:Math.max(5,Math.round(chapters.reduce((n,[,t])=>n+t.trim().split(/\s+/).length,0)/95)),
- frames:chapters.map(([title,text],i)=>({title,text,image:'assets/'+id+'-'+(i===chapters.length-1&&['coral-turtle','bread-dragon','three-brothers-boat','owl-books'].includes(id)?3:i<3?1:2)+'.webp'}))
+ frames:chapters.map(([title,text],i)=>({title,text,image:'assets/'+id+'-'+longImageOrder[id][i]+'.webp'}))
 }));
