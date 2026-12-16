@@ -24,3 +24,20 @@ test('AI creation routes keep prompts server-side, validate, and protect the own
  assert.equal((await req('publish',{confirm:true})).status,403);
  }finally{globalThis.fetch=real}
 });
+
+test('one creation entry on home, all three routes are discoverable, and local upload remains available',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const home=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+ const header=home.match(/<header>[\s\S]*?<\/header>/)[0];
+ assert.equal((header.match(/href="\/create"/g)||[]).length,1);
+ assert.doesNotMatch(header,/id="addBtn"/);
+ assert.match(home,/<section class="local" id="my-stories">[\s\S]*?id="addBtn"/);
+ for(const name of ['create','connect']){
+  const page=await readFile(new URL('../public/'+name+'.html',import.meta.url),'utf8');
+  assert.match(page,/<nav class="creation-modes"/);
+  assert.match(page,/href="\/create"/);
+  assert.match(page,/href="\/connect"/);
+  assert.match(page,/href="\/#my-stories"/);
+  assert.equal((page.match(/aria-current="page"/g)||[]).length,1);
+ }
+});
