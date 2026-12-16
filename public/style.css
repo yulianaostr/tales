@@ -33,3 +33,27 @@
  #slide.long.teen:not(.custom)>img{padding:8px}
  #slide.long.teen:not(.custom) #frameText{font-size:max(16px,4.7cqw);line-height:1.55}
 }
+
+/* Soundscape controls are independent of the mechanical slide click. */
+.hero-actions,.view-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.view-actions{flex-wrap:nowrap;flex-shrink:0}
+#viewTitle{min-width:0;overflow-wrap:anywhere}
+.ambient-active{border-color:var(--gold)!important;color:var(--gold)!important;background:#45321e!important}
+#ambientDialog{max-width:460px;width:min(92vw,460px);max-height:90dvh;overflow:auto;box-shadow:0 12px 64px #0009}
+.ambient-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.ambient-header h2{margin:0;line-height:1.15}
+#ambientStatus{font-size:14px;margin:6px 0 0;color:var(--gold);min-height:21px}
+.ambient-options{border:0;padding:0;margin:0;display:grid;gap:7px}
+.ambient-options legend{font-size:14px;color:var(--muted);margin:0 0 9px}
+#ambientDialog .ambient-choice{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#211a16;margin:0;cursor:pointer}
+#ambientDialog .ambient-choice:has(input:checked){border-color:var(--gold);background:#45321f}
+#ambientDialog .ambient-choice input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--gold)}
+.ambient-choice strong,.ambient-choice small{display:block;line-height:1.35}
+.ambient-choice strong{font-size:16px;font-weight:600}
+.ambient-choice small{font-size:13px;color:var(--muted);margin-top:3px}
+#ambientDialog .ambient-slider span{display:flex;justify-content:space-between}
+#ambientDialog input[type=range]{padding:0;accent-color:var(--gold);height:30px}
+#ambientDialog .ambient-help{font-size:13px;color:var(--muted);margin:12px 0 0}
+#ambientDialog button:focus-visible,#ambientDialog select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-height:600px){#ambientDialog{padding:16px;max-height:94dvh}.ambient-choice small{display:none}#ambientDialog .ambient-choice{padding:7px 10px}.ambient-header{margin-bottom:8px}}
+@media(max-width:600px){.hero-actions{gap:7px}.hero-actions button{font-size:14px;padding:10px 12px}.view-actions{gap:4px}#ambientDialog{padding:18px}}
