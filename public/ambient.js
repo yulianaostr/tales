@@ -19,40 +19,51 @@ const AMBIENT_SCORES={
   [69,76,78,74],[73,69,66,69],[71,74,81,78],[71,67,66,64],
   [66,71,74,69],[67,74,71,66],[69,74,78,76],[73,76,69,73],
   [74,71,67,69],[71,66,67,64],[69,74,73,69],[66,69,74,76]]},
- space:{bar:5.7,progression:[
-  [45,52,57,60,64],[41,48,53,57,64],[48,55,60,64,67],[43,50,55,60,62],
-  [45,52,57,59,64],[38,50,53,57,64],[41,48,53,57,60],[43,50,55,59,62],
-  [40,52,55,59,62],[41,48,53,57,64],[48,55,60,64,67],[43,50,55,59,65],
-  [45,52,57,60,64],[38,50,53,57,62],[41,48,53,57,64],[43,50,55,60,62]],
-  melody:[[76,81,84,79],[77,81,76,72],[79,84,88,84],[79,74,72,76],
-  [76,83,81,79],[77,81,86,84],[76,77,81,84],[79,83,86,79],
-  [76,79,83,74],[77,81,84,76],[79,84,88,86],[83,79,77,74],
-  [76,81,84,88],[77,74,81,77],[76,81,84,79],[74,79,72,76]]}
+ // The space score is a slowly unfolding sound field, not a second piano tune.
+ space:{bar:13.6,progression:[
+  [38,45,50,53,57,64],[34,41,46,53,57,64],[41,48,53,57,60,67],[36,43,48,55,60,62],
+  [43,50,55,58,62,69],[38,45,50,57,60,64],[34,41,46,50,57,65],[36,43,48,55,62,67]],
+  stars:[[69,74],[72,76],[67,72],[74,79],[69,74],[72,76],[65,72],[67,74]]}
+
 };
 const midiFrequency=n=>440*Math.pow(2,(n-69)/12);
 function ambientArrangement(mode){
  const score=AMBIENT_SCORES[mode];if(!score)throw new Error('Неизвестная музыка');
- const notes=[],space=mode==='space',bar=score.bar,duration=bar*score.progression.length;
+ const notes=[],bar=score.bar,duration=bar*score.progression.length;
+ if(mode==='space'){
+  for(let k=0;k<score.progression.length;k++){
+   const chord=score.progression[k],start=k*bar;
+   // Long overlapping swells with independent envelopes and timbres.
+   for(let i=0;i<chord.length;i++)notes.push({
+    kind:i===0?'orbit':'nebula',time:start-3.1+i*.37,midi:chord[i],
+    duration:bar+6,attack:3.1+i*.31,release:5.8,amp:i===0?.08:.095,
+    pan:(i%2?1:-1)*(.18+i*.105),seed:k*11+i
+   });
+   // Floating, pitch-shifting auroras without a beat or a plucked attack.
+   notes.push({kind:'aurora',time:start+.1,midi:score.stars[k][0],glide:score.stars[k][1]-score.stars[k][0],duration:11.5,attack:2.6,release:4.7,amp:.105,pan:k%2?.65:-.65,seed:20+k});
+   notes.push({kind:'aurora',time:start+7.3,midi:score.stars[k][1]-12,glide:score.stars[(k+1)%score.stars.length][0]-(score.stars[k][1]-12),duration:8.5,attack:2.8,release:3.6,amp:.052,pan:k%2?-.72:.72,seed:40+k});
+  }
+  return {duration,notes};
+ }
  for(let k=0;k<score.progression.length;k++){
   const chord=score.progression[k],melody=score.melody[k],start=k*bar;
-  // Quiet, changing sustained harmony; the bass is intentionally not dominant.
-  for(let i=0;i<chord.length;i++)notes.push({kind:'pad',time:start-.32+i*.075,midi:chord[i],duration:bar+1.5,amp:i===0?.025:.041,pan:(i-2)*.23});
-  // Even the first two seconds contain several distinct, audible notes.
-  const offsets=k%3===1?[.08,1.02,2.46,3.82]:k%3===2?[.06,.92,2.13,4.02]:[.06,1.22,2.42,3.73];
-  for(let i=0;i<melody.length;i++)notes.push({kind:space?'bell':'piano',time:start+offsets[i],midi:melody[i],duration:space?3.5:2.75,amp:(i===0? .18:.145)*(k%4===3?.85:1),pan:(i%2?.24:-.2)});
-  // A second, differently timed arpeggio adds motion between melodic phrases.
-  const arpTimes=space?[.56,1.64,2.86,4.42]:[.52,1.78,3.03,4.45];
-  for(let i=0;i<arpTimes.length;i++)notes.push({kind:space?'bell':'piano',time:start+arpTimes[i],midi:chord[1+(i+k)%4]+(space&&i===3?12:0),duration:space?3.05:2.15,amp:space?.081:.069,pan:i%2?-.58:.58});
+  // A warm, subdued chord bed behind the felt-piano melody.
+  for(let i=0;i<chord.length;i++)notes.push({kind:'pad',time:start-.32+i*.075,midi:chord[i],duration:bar+1.5,amp:i===0?.023:.033,pan:(i-2)*.17});
+  const offsets=k%3===1?[.08,1.08,2.52,3.8]:k%3===2?[.06,.98,2.22,4.0]:[.06,1.22,2.42,3.73];
+  for(let i=0;i<melody.length;i++)notes.push({kind:'piano',time:start+offsets[i],midi:melody[i],duration:2.75,amp:(i===0?.18:.145)*(k%4===3?.85:1),pan:i%2?.16:-.12});
+  for(let i=0;i<2;i++)notes.push({kind:'piano',time:start+[.65,3.08][i],midi:chord[1+(i+k)%4],duration:2.15,amp:.060,pan:i%2?-.29:.29});
  }
+
  return {duration,notes};
 }
 // A seamless stereo performance synthesized into a loop locally. No timer is needed
 // to schedule notes while an iPhone or background tab throttles JS.
 function renderAmbientMusic(mode,rate=16000){
  const {duration,notes}=ambientArrangement(mode),length=Math.round(duration*rate),left=new Float32Array(length),right=new Float32Array(length),tau=Math.PI*2;
+ if(mode==='space')return renderSpaceSoundscape(notes,left,right,rate);
  for(const n of notes){
-  const count=Math.ceil(n.duration*rate),freq=midiFrequency(n.midi),start=Math.round(n.time*rate),pad=n.kind==='pad',bell=n.kind==='bell';
-  const l=Math.sqrt((1-n.pan)/2),r=Math.sqrt((1+n.pan)/2),attack=pad?.66:bell?.027:.019;
+  const count=Math.ceil(n.duration*rate),freq=midiFrequency(n.midi),start=Math.round(n.time*rate),pad=n.kind==='pad';
+  const l=Math.sqrt((1-n.pan)/2),r=Math.sqrt((1+n.pan)/2),attack=pad?.75:.036;
   for(let j=0;j<count;j++){
    const t=j/rate;
    let envelope=Math.min(1,t/attack);
@@ -63,20 +74,19 @@ function renderAmbientMusic(mode,rate=16000){
     tone=(Math.sin(p+drift)*.73+Math.sin(p*1.003)*.15+Math.sin(p*2)*.12);
     envelope*=tail*(.96+.04*Math.sin(tau*.28*t));
    }else{
-    const p=tau*freq*t,decay=bell?1.13:1.04;
+    const p=tau*freq*t,decay=1.18;
     envelope*=Math.exp(-t/decay)*tail;
-    // Piano-like felt attack, a soft second harmonic, and rapidly fading upper partials;
-    // bell timbre has subtle inharmonic overtones instead of a buzzy oscillator.
-    tone=Math.sin(p)*.69+Math.sin(p*2.003)*.21*Math.exp(-t/.56)
-      +Math.sin(p*(bell?2.73:3.006))*.13*Math.exp(-t/.31)
-      +Math.sin(p*4.017)*.045*Math.exp(-t/.15);
+    // Intimate, dark felt-piano tone: the upper partials fade quickly.
+    tone=Math.sin(p)*.76+Math.sin(p*2.003)*.17*Math.exp(-t/.47)
+      +Math.sin(p*3.006)*.075*Math.exp(-t/.24)
+      +Math.sin(p*4.017)*.021*Math.exp(-t/.12);
    }
    const v=n.amp*envelope*tone,idx=((start+j)%length+length)%length;
    left[idx]+=v*l;right[idx]+=v*r;
   }
  }
  // Circular stereo room reflections preserve musical tails at the loop boundary.
- const taps=mode==='space'?[[.18,.19],[.32,.15],[.53,.1],[.77,.06],[1.12,.035]]:[[.071,.13],[.142,.1],[.245,.085],[.39,.06],[.63,.036]];
+ const taps=[[.038,.105],[.087,.078],[.152,.055],[.245,.035]];
  const dryL=left.slice(),dryR=right.slice(),tapFrames=taps.map(([delay,gain])=>[Math.round(delay*rate),gain]);
  let peak=0;
  for(let i=0;i<length;i++){
@@ -88,6 +98,56 @@ function renderAmbientMusic(mode,rate=16000){
  }
  // Keep music clear at modest device volume without clipping or sudden gain changes.
  const scale=Math.min(3,.72/Math.max(peak,.00001));
+ for(let i=0;i<length;i++){left[i]*=scale;right[i]*=scale}
+ return {left,right,rate,duration:length/rate};
+}
+// A separate spatial synthesizer: slowly morphing waves, soft subharmonics,
+// broad drifting stereo, an airy background and long diffuse reflections.
+function renderSpaceSoundscape(notes,left,right,rate){
+ const length=left.length,tau=2*Math.PI;
+ for(const n of notes){
+  const count=Math.ceil(n.duration*rate),start=Math.round(n.time*rate),base=midiFrequency(n.midi),aurora=n.kind==='aurora',orbit=n.kind==='orbit';
+  let phase=0,phase2=0,phase3=0;
+  for(let j=0;j<count;j++){
+   const t=j/rate;
+   const enter=Math.min(1,t/n.attack),leave=Math.min(1,(n.duration-t)/n.release);
+   const env=enter*enter*(3-2*enter)*leave*leave*(3-2*leave);
+   // Continuous pitch travel for auroras; no struck/plucked notes.
+   const glide=aurora?(n.glide||0)*(.5-.5*Math.cos(Math.PI*Math.min(1,t/n.duration))):0;
+   const f=aurora?base*Math.pow(2,glide/12):base;
+   phase+=tau*f/rate;phase2+=tau*f*(1.0019+n.seed*.000023)/rate;phase3+=tau*f*.9971/rate;
+   const wave=.5+.5*Math.sin(tau*(.075+(n.seed%6)*.008)*t+n.seed*.31);
+   const drift=.5+.5*Math.sin(tau*.042*t+n.seed);
+   let tone;
+   if(orbit)tone=Math.sin(phase)*.48+Math.sin(phase*2)*.34+Math.sin(phase*3)*.10;
+   else if(aurora)tone=Math.sin(phase)*.48+Math.sin(phase2)*.23+Math.sin(phase*2+.72*Math.sin(tau*.13*t))*.18;
+   else tone=Math.sin(phase)*.31+Math.sin(phase2)*.24+Math.sin(phase3)*.21+Math.sin(phase*2)*(.09+wave*.08)+Math.sin(phase*3)*.035;
+   const v=n.amp*env*tone*(.72+.28*wave);
+   const pan=Math.max(-.94,Math.min(.94,n.pan+(drift-.5)*.54)),idx=((start+j)%length+length)%length;
+   left[idx]+=v*Math.sqrt((1-pan)/2);right[idx]+=v*Math.sqrt((1+pan)/2);
+  }
+ }
+ // Breath-like texture. A deterministic seed makes the loop reproducible.
+ let seed=3187,slow=0,fast=0;
+ for(let i=0;i<length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const w=(seed/4294967296)*2-1;
+  slow+=.005*(w-slow);fast+=.085*(w-fast);
+  const t=i/length,window=.35+.65*Math.sin(Math.PI*t)**2;
+  const air=(fast-slow)*.030*window*(.62+.38*Math.sin(tau*5*t)**2);
+  left[i]+=air;right[i]+=air*.86;
+ }
+ const taps=[[.31,.17],[.57,.14],[.89,.12],[1.37,.095],[1.91,.068],[2.43,.045],[3.1,.027]];
+ const tapFrames=taps.map(([delay,gain])=>[Math.round(delay*rate),gain]),dryL=left.slice(),dryR=right.slice();
+ let peak=0;
+ for(let i=0;i<length;i++){
+  for(let j=0;j<tapFrames.length;j++){
+   const [delay,gain]=tapFrames[j],k=(i-delay+length)%length;
+   left[i]+=(j%2?dryL[k]:dryR[k])*gain;right[i]+=(j%2?dryR[k]:dryL[k])*gain;
+  }
+  peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
+ }
+ const scale=Math.min(3,.68/Math.max(peak,.00001));
  for(let i=0;i<length;i++){left[i]*=scale;right[i]*=scale}
  return {left,right,rate,duration:length/rate};
 }

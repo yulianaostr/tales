@@ -48,17 +48,17 @@ test('soundscape UI is included on the homepage and cached offline',()=>{
  for(const mode of Object.keys(AMBIENT_MODES))assert.match(html,new RegExp('value="'+mode+'"'));
  for(const file of ['ambient.js','ambient-ui.js']){assert.ok(html.includes('src="'+file+'"'));assert.ok(sw.includes('/'+file))}
 });
-test('the two ambient compositions have distinct evolving harmony and audible melody in the first two seconds',()=>{
- for(const mode of ['evening','space']){
-  const {duration,notes}=ambientArrangement(mode);
-  assert.ok(duration>=75&&duration<=100);
-  const melodic=notes.filter(n=>n.kind!=='pad'&&n.amp>.1);
-  assert.ok(new Set(melodic.filter(n=>n.time<2).map(n=>n.midi)).size>=2);
-  assert.ok(new Set(melodic.map(n=>n.midi)).size>=9);
-  assert.ok(new Set(notes.filter(n=>n.kind==='pad').map(n=>n.midi)).size>=10);
-  assert.ok(notes.filter(n=>n.kind==='pad').every(n=>n.amp<.05));
- }
- assert.notDeepEqual(ambientArrangement('evening').notes,ambientArrangement('space').notes);
+test('evening is an intimate melodic piano arrangement; space uses only slow moving, sustained tones',()=>{
+ const evening=ambientArrangement('evening'),space=ambientArrangement('space');
+ assert.ok(evening.duration>=75&&evening.duration<=100);
+ assert.ok(space.duration>=100&&space.duration<=125);
+ const melodic=evening.notes.filter(n=>n.kind==='piano'&&n.amp>.1);
+ assert.ok(new Set(melodic.filter(n=>n.time<2).map(n=>n.midi)).size>=2);
+ assert.ok(new Set(melodic.map(n=>n.midi)).size>=9);
+ assert.ok(space.notes.every(n=>['orbit','nebula','aurora'].includes(n.kind)&&n.attack>=2.6&&n.duration>=8));
+ assert.ok(space.notes.some(n=>n.kind==='aurora'&&n.glide!==0));
+ assert.ok(new Set(space.notes.map(n=>n.midi)).size>=12);
+ assert.ok(space.notes.length<evening.notes.length/2);
 });
 test('rendered stereo music is non-silent, bounded, and changes note frequencies over time',()=>{
  const tracks=['evening','space'].map(mode=>renderAmbientMusic(mode,8000));
@@ -73,7 +73,19 @@ test('rendered stereo music is non-silent, bounded, and changes note frequencies
   }
   assert.ok(Math.max(...rms)>.06);
   assert.ok(Math.min(...rms)>.005);
-  assert.ok(Math.max(...rms)-Math.min(...rms)>.025);
+  assert.ok(Math.max(...rms)-Math.min(...rms)>.009);
   assert.ok(Math.abs(left[0]-left.at(-1))<.2);
  }
+});
+
+test('space has perceptibly different dynamics from piano: slow swells, not short attack pulses',()=>{
+ const [warm,deep]=['evening','space'].map(mode=>renderAmbientMusic(mode,4000));
+ function movement(t){
+  const n=Math.round(t.rate*.08),rms=[];
+  for(let i=0;i<t.rate*25-n;i+=n){let e=0;for(let j=i;j<i+n;j++)e+=t.left[j]**2+t.right[j]**2;rms.push(Math.sqrt(e/(2*n)))}
+  const mean=rms.reduce((a,b)=>a+b,0)/rms.length;
+  return rms.slice(1).reduce((a,b,i)=>a+Math.abs(b-rms[i]),0)/(rms.length-1)/mean;
+ }
+ const w=movement(warm),d=movement(deep);
+ assert.ok(d<w*.8,'space movement '+d+' should be lower than piano movement '+w);
 });
