@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ASSISTANTS,buildPrompt} from '../public/prompt.js';
+test('each assistant has a ready prompt, story inputs and honest fallback',()=>{for(const assistant of Object.keys(ASSISTANTS)){const p=buildPrompt({assistant,idea:'Братья на Луне',age:'7–10',count:15});assert.match(p,/Братья на Луне/);assert.match(p,/7–10 лет/);assert.match(p,/15 глав/);assert.match(p,/create_story/);assert.match(p,/upload_image/);assert.match(p,/спроси моё разрешение/);assert.match(p,/не публикуй сказку с отсутствующими кадрами/);assert.doesNotMatch(p,/DIAFILM_TOKEN.*[a-f0-9]{64}/)}});
+test('auto publication is opt-in and empty topic has useful defaults',()=>{const p=buildPrompt({autoPublish:true});assert.match(p,/Придумай оригинальный добрый сюжет сам/);assert.match(p,/разрешаю опубликовать готовую сказку без дополнительного вопроса/);assert.match(p,/только если все иллюстрации и текст готовы/);assert.doesNotMatch(buildPrompt(),/без дополнительного вопроса/)});
