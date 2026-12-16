@@ -95,6 +95,7 @@ async function api(req,env){const u=new URL(req.url),p=u.pathname,method=req.met
  if(p==='/admin'||p==='/admin/')return staticResponse('/admin.html');
  if(p==='/create'||p==='/create/')return staticResponse('/create.html');
  if(p==='/connect'||p==='/connect/')return staticResponse('/connect.html');
+ if(p==='/series'||p==='/series/')return staticResponse('/series.html');
  const res=staticResponse(p==='/'?'/index.html':p);if(res)return res;return new Response('Not found',{status:404});
 }
 export default {async fetch(req,env){try{return await api(req,env)}catch(e){return json({error:e instanceof ApiError?e.message:'Внутренняя ошибка сервера'},e instanceof ApiError?e.status:500)}}};
