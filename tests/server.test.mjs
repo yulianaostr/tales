@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+const b=spawnSync(process.execPath,['scripts/build.mjs'],{stdio:'inherit'});assert.equal(b.status,0);
+const {default:worker}=await import('../dist/server/index.js');
+class Bucket{m=new Map();async put(k,v,o={}){this.m.set(k,{v,o})}async get(k){const x=this.m.get(k);return x?{body:typeof x.v==='string'?new TextEncoder().encode(x.v):x.v,text:async()=>typeof x.v==='string'?x.v:new TextDecoder().decode(x.v),httpMetadata:x.o.httpMetadata,customMetadata:x.o.customMetadata}:null}async delete(k){this.m.delete(k)}async list({prefix}){return{objects:[...this.m].filter(([k])=>k.startsWith(prefix)).map(([key,{o}])=>({key,customMetadata:o.customMetadata})),truncated:false}}}
+const env={BUCKET:new Bucket(),DIAFILM_OWNER_EMAIL:'owner@example.com',DIAFILM_ADMIN_TOKEN:'test-token'};
+const req=(p,method='GET',body,headers={})=>worker.fetch(new Request('https://example.test'+p,{method,headers,body:body===undefined?undefined:JSON.stringify(body)}),env);
+const owner={'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.com'},auth={Authorization:'Bearer test-token'};
+const rpc=async(name,args={},headers=auth)=>{const r=await req('/claude-mcp','POST',{jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}},headers);const d=await r.json();return d.result?.isError?{error:d.result.content[0].text}:d.result?JSON.parse(d.result.content[0].text):d};
+test('public site, auth, MCP handshake, create, upload, publish, unpublish and key management',async()=>{
+ assert.equal((await req('/')).status,200);
+ assert.equal((await req('/api/admin/stories')).status,401);
+ assert.equal((await req('/claude-mcp','POST',{jsonrpc:'2.0',id:1,method:'tools/list'})).status,401);
+ const h=await (await req('/claude-mcp','POST',{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18'}},auth)).json();assert.equal(h.result.serverInfo.name,'diafilm');
+ const style=await rpc('get_style_guide');assert.match(style.style,/близнецов/);
+ const s=await rpc('create_story',{title:'Тест',age:'3–6',category:'Дружба',frames:[{title:'Первая',text:'Текст главы'}]});assert.ok(s.id);
+ assert.deepEqual(await (await req('/api/stories')).json(),[]);
+ assert.match((await rpc('publish_story',{id:s.id,confirm:true})).error,/иллюстрации/);
+ const base64=(await readFile('public/assets/star-1.webp')).toString('base64');
+ const upload=await rpc('upload_image',{id:s.id,frame:1,base64});assert.ok(upload.image);
+ assert.equal((await req(upload.image)).status,404);
+ assert.equal((await req(upload.image,'GET',undefined,auth)).status,200);
+ assert.match((await rpc('publish_story',{id:s.id,confirm:false})).error,/подтверждения/);
+ assert.equal((await rpc('publish_story',{id:s.id,confirm:true})).status,'published');
+ const published=await (await req('/api/stories')).json();assert.equal(published[0].title,'Тест');assert.equal(published[0].frameCount,1);
+ assert.equal((await req('/api/stories/'+s.id)).status,200);assert.equal((await req(upload.image)).status,200);
+ await rpc('unpublish_story',{id:s.id});assert.deepEqual(await (await req('/api/stories')).json(),[]);assert.equal((await req(upload.image)).status,404);
+ assert.equal((await req('/api/admin/token','POST',{},auth)).status,403);
+ const {token}=await (await req('/api/admin/token','POST',{},owner)).json();assert.equal(token.length,64);assert.equal((await req('/api/admin/stories','GET',undefined,{Authorization:'Bearer '+token})).status,200);
+ await req('/api/admin/token/revoke','POST',{},owner);assert.equal((await req('/api/admin/stories','GET',undefined,{Authorization:'Bearer '+token})).status,401);
+});

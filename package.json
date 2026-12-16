@@ -1,0 +1,1 @@
+{"name":"diafilm","version":"2.0.0","private":true,"type":"module","description":"Digital family diafilm library with cloud publishing and Claude MCP integration","engines":{"node":">=20"},"scripts":{"build":"node scripts/build.mjs","test":"node --test tests/*.test.mjs","dev":"node scripts/local-server.mjs","mcp":"node mcp/stdio.mjs"}}
