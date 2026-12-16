@@ -14,50 +14,69 @@ sets=[
 ]
 dest=Path(__file__).resolve().parents[1]/'public/assets/living'
 dest.mkdir(exist_ok=True,parents=True)
-W,H=480,360;N=20
+W,H=480,360;N=24
 def animate(base,kind,seed):
     r=random.Random(seed)
-    colors={'rain':(201,222,230),'snow':(255,251,238),'firefly':(255,227,111),'wind':(246,236,190),'stars':(232,246,255),'bubbles':(193,237,253),'water':(255,241,199),'sparkle':(255,229,146)}
-    rgb=colors[kind]; n={'rain':27,'snow':28,'firefly':14,'wind':12,'stars':22,'bubbles':18,'water':16,'sparkle':14}[kind]
+    colors={'rain':(205,231,247),'snow':(255,255,247),'firefly':(255,227,104),'wind':(255,221,126),'stars':(232,246,255),'bubbles':(192,244,255),'water':(255,242,196),'sparkle':(255,220,125)}
+    rgb=colors[kind]; n={'rain':34,'snow':25,'firefly':12,'wind':22,'stars':17,'bubbles':16,'water':18,'sparkle':12}[kind]
     points=[]
     for j in range(n):
-        x=r.uniform(12,W-12); y=r.uniform(8,H-8)
+        x=r.uniform(12,W-12); y=r.uniform(12,H-12)
         if kind=='stars':y=r.uniform(8,H*.48)
-        if kind=='water':y=r.uniform(H*.58,H-8)
-        points.append((x,y,r.random(),r.uniform(0.7,1.3),r.choice([1,1,2])))
+        if kind=='water':y=r.uniform(H*.60,H-15)
+        points.append((x,y,r.random(),r.uniform(.7,1.3),r.choice([2,3,4])))
     pal=base.quantize(colors=112,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
     palette=pal.getpalette()
-    # Reserve multiple shades for the moving particles, so the background pixels retain an identical palette.
-    palette=palette[:112*3]+list(rgb)*16
-    pal.putpalette(palette+[0]*(768-len(palette)))
+    shades=[rgb,(255,255,245),(255,246,190),(255,189,69),(176,205,224),(95,135,171),(92,110,134),(174,158,115),(215,205,170),(122,170,193),(222,244,255),(128,160,184),(255,210,100),(242,230,200),(114,104,75),(188,174,132)]
+    pal.putpalette(palette[:112*3]+[v for shade in shades for v in shade]+[0]*384)
     frames=[]
     for i in range(N):
         t=i/N;layer=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(layer)
         for x,y,phase,speed,rad in points:
             angle=2*math.pi*(t+phase); pulse=.5+.5*math.sin(angle)
             if kind=='rain':
-                xx=x+5*math.sin(angle); yy=(y+t*80*speed)%H
-                d.line((xx,yy,xx-3,yy+9),fill=(*rgb,100),width=1)
+                xx=(x+18*math.sin(angle))%W; yy=(y+t*H*2)%H
+                d.line((xx,yy,xx-8,yy+22),fill=(*rgb,190),width=2)
+                d.line((xx,yy,xx-3,yy+9),fill=(242,250,255,225),width=1)
             elif kind=='snow':
-                xx=x+6*math.sin(angle);yy=(y+t*28*speed)%H
-                d.ellipse((xx-rad,yy-rad,xx+rad,yy+rad),fill=(*rgb,135+int(70*pulse)))
+                xx=x+23*math.sin(angle); yy=(y+t*H)%H
+                rr=rad+1
+                d.ellipse((xx-rr-1,yy-rr-1,xx+rr+1,yy+rr+1),fill=(113,147,178,100))
+                d.ellipse((xx-rr,yy-rr,xx+rr,yy+rr),fill=(*rgb,210+int(35*pulse)))
             elif kind=='bubbles':
-                xx=x+5*math.sin(angle);yy=(y-t*46*speed)%H; rr=rad+1
-                d.ellipse((xx-rr,yy-rr,xx+rr,yy+rr),outline=(*rgb,125+int(80*pulse)),width=1)
+                xx=x+15*math.sin(angle); yy=(y-t*H)%H; rr=rad+3
+                d.ellipse((xx-rr,yy-rr,xx+rr,yy+rr),outline=(*rgb,210),width=2)
+                d.arc((xx-rr+2,yy-rr+2,xx+rr-2,yy+rr-2),195,280,fill=(255,255,255,235),width=2)
             elif kind=='wind':
-                xx=(x+t*36*speed)%W; yy=y+3*math.sin(angle)
-                d.line((xx-4,yy,xx+2,yy-1),fill=(*rgb,65+int(70*pulse)),width=1)
+                xx=x+42*math.sin(angle); yy=y+16*math.cos(angle)
+                d.ellipse((xx-7,yy-4,xx+7,yy+4),fill=(*rgb,175+int(65*pulse)))
+                d.line((xx-8,yy+3,xx+8,yy-3),fill=(255,249,210,170),width=1)
             elif kind=='water':
-                xx=x+4*math.sin(angle); yy=y+1.6*math.sin(angle)
-                d.line((xx-2,yy,xx+4,yy),fill=(*rgb,60+int(130*pulse)),width=1)
+                wave=(t+phase)%1; rr=7+32*wave; alpha=int(235*math.sin(math.pi*wave))
+                d.arc((x-rr,y-rr*.23,x+rr,y+rr*.23),10,170,fill=(*rgb,alpha),width=3)
+                d.arc((x-rr*.68,y-rr*.15,x+rr*.68,y+rr*.15),10,170,fill=(*rgb,int(alpha*.65)),width=1)
             else:
-                xx=x+(8 if kind=='firefly' else 1.5)*math.sin(angle); yy=y+(7 if kind=='firefly' else 1)*math.cos(angle)
-                rr=rad if kind!='stars' else 1
-                d.ellipse((xx-rr-2,yy-rr-2,xx+rr+2,yy+rr+2),fill=(*rgb,int(25*pulse)))
-                d.ellipse((xx-rr,yy-rr,xx+rr,yy+rr),fill=(*rgb,75+int(175*pulse)))
-        frame=Image.alpha_composite(base.convert('RGBA'),layer).convert('RGB').quantize(palette=pal,dither=Image.Dither.NONE)
-        frames.append(frame)
+                travel=36 if kind=='firefly' else (13 if kind=='sparkle' else 3)
+                xx=x+travel*math.sin(angle); yy=y+travel*.65*math.cos(angle)
+                rr=rad if kind!='stars' else 2
+                for halo,alpha in [(9,28),(6,60),(3,100)]:
+                    d.ellipse((xx-rr-halo,yy-rr-halo,xx+rr+halo,yy+rr+halo),fill=(*rgb,int(alpha*(.4+.6*pulse))))
+                d.ellipse((xx-rr,yy-rr,xx+rr,yy+rr),fill=(*rgb,150+int(100*pulse)))
+                if kind in ('stars','sparkle'):
+                    span=3+int(5*pulse);d.line((xx-span,yy,xx+span,yy),fill=(*rgb,145+int(100*pulse)),width=1);d.line((xx,yy-span,xx,yy+span),fill=(*rgb,145+int(100*pulse)),width=1)
+                else:
+                    d.ellipse((xx-1,yy-1,xx+1,yy+1),fill=(255,255,224,255))
+        frames.append(Image.alpha_composite(base.convert('RGBA'),layer).convert('RGB').quantize(palette=pal,dither=Image.Dither.NONE))
     return frames
+if len(sys.argv)>=2 and sys.argv[1]=='--refresh-motion':
+    for groups in sets:
+        for g,(name,modes) in enumerate(groups):
+            for i,kind in enumerate(modes):
+                if len(sys.argv)>2 and kind not in sys.argv[2:]:continue
+                stem=dest/f'{name}-{i+1}';base=Image.open(stem.with_suffix('.webp')).convert('RGB');frames=animate(base,kind,g*4+i+sum(map(ord,name)))
+                frames[0].save(stem.with_suffix('.gif'),save_all=True,append_images=frames[1:],loop=0,duration=150,optimize=True,disposal=1)
+                print(stem.name,stem.with_suffix('.gif').stat().st_size)
+    sys.exit(0)
 for sheet,groups in zip(sys.argv[1:],sets):
     im=Image.open(sheet).convert('RGB');w,h=im.size
     for g,(name,modes) in enumerate(groups):

@@ -259,5 +259,5 @@ const animatedRaw=[
 const animatedStories=animatedRaw.map(([id,title,category,age,chapters])=>({
  id:'living-'+id,title,category,age,animated:true,long:true,minutes:Math.max(3,Math.round(chapters.reduce((n,[,t])=>n+t.trim().split(/\s+/).length,0)/85)),
  cover:'assets/living/'+id+'-1.webp',
- frames:chapters.map(([title,text],i)=>({title,text,image:'assets/living/'+id+'-'+(i+1)+'.gif',still:'assets/living/'+id+'-'+(i+1)+'.webp'}))
+ frames:chapters.map(([title,text],i)=>({title,text,image:'assets/living/'+id+'-'+(i+1)+'.gif?v=2',still:'assets/living/'+id+'-'+(i+1)+'.webp'}))
 }));

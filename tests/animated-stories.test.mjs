@@ -10,7 +10,7 @@ test('living collection: 10 original stories, four GIFs each with static alterna
  const gifs=new Set();
  for(const story of stories){
   assert.equal(story.animated,true);assert.equal(story.frames.length,4);assert.ok(story.minutes>=3);assert.ok(existsSync(new URL(story.cover,pub)));
-  for(const f of story.frames){assert.ok(f.text.length>250);assert.match(f.image,/\.gif$/);assert.ok(existsSync(new URL(f.still,pub)));const data=readFileSync(new URL(f.image,pub));assert.equal(data.subarray(0,6).toString(),'GIF89a');assert.ok(data.includes(Buffer.from('NETSCAPE2.0')));gifs.add(f.image)}
+  for(const f of story.frames){assert.ok(f.text.length>250);assert.match(f.image,/\.gif\?v=2$/);assert.ok(existsSync(new URL(f.still,pub)));const data=readFileSync(new URL(f.image,pub));assert.equal(data.subarray(0,6).toString(),'GIF89a');assert.ok(data.includes(Buffer.from('NETSCAPE2.0')));gifs.add(f.image)}
  }
  assert.equal(gifs.size,40);
  const html=readFileSync(new URL('index.html',pub),'utf8'),js=readFileSync(new URL('app.js',pub),'utf8'),sw=readFileSync(new URL('sw.js',pub),'utf8');
