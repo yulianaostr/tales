@@ -21,7 +21,7 @@ DIAFILM_ADMIN_TOKEN="$(openssl rand -hex 32)" npm run dev
 
 ## Создание сказок с ИИ
 
-Откройте https://diafilm-family-stories.yulianaostrovtseva.chatgpt.site/create — выберите ChatGPT, Claude Code, Claude Desktop или Gemini, тему, возраст и число глав. Нажмите «Скопировать промпт» и отправьте его выбранному ИИ. Для автоматической записи на сайт нужен подключённый MCP, а для иллюстраций — доступный клиенту генератор или готовые файлы. Настройки подключения находятся в авторской.
+Откройте https://diafilm-family-stories.yulianaostrovtseva.chatgpt.site/connect — выберите ChatGPT, Claude Code, Claude Desktop или Gemini, тему, возраст и число глав. Нажмите «Скопировать промпт» и отправьте его выбранному ИИ. Для автоматической записи на сайт нужен подключённый MCP, а для иллюстраций — доступный клиенту генератор или готовые файлы. Настройки подключения находятся в авторской.
 
 ## Авторская и Claude
 
