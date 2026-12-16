@@ -5,6 +5,8 @@
 Сайт: https://diafilm-family-stories.yulianaostrovtseva.chatgpt.site/
 Редактор: https://diafilm-family-stories.yulianaostrovtseva.chatgpt.site/admin
 
+**Впервые здесь и хотите добавить свою сказку? Начните с [START.md](START.md)** — там простая пошаговая инструкция без технических знаний.
+
 ## Быстрый старт на Mac
 
 Требуется Node.js 20+. Никаких внешних npm-зависимостей.
@@ -48,16 +50,19 @@ DIAFILM_ADMIN_TOKEN="$(openssl rand -hex 32)" npm run dev
 
 ### Claude Code
 
-Из папки проекта добавьте локальный stdio MCP. Вводите ключ через переменную окружения, не добавляйте его в историю команд или репозиторий.
+Из папки проекта добавьте локальный stdio MCP. Ключ вводится без отображения, чтобы не попасть в историю команд; не добавляйте его в репозиторий.
 
 ```bash
-export DIAFILM_URL="https://diafilm-family-stories.yulianaostrovtseva.chatgpt.site"
-# Введите ключ в терминале без отображения:
-read -s DIAFILM_TOKEN; export DIAFILM_TOKEN
-claude mcp add --transport stdio diafilm -- node "$PWD/mcp/stdio.mjs"
+# Введите ключ в терминале без отображения, затем нажмите Enter:
+read -s DIAFILM_TOKEN
+claude mcp add --scope user --transport stdio diafilm \
+  --env DIAFILM_URL=https://diafilm-family-stories.yulianaostrovtseva.chatgpt.site \
+  --env DIAFILM_TOKEN="$DIAFILM_TOKEN" \
+  -- node "$PWD/mcp/stdio.mjs"
+unset DIAFILM_TOKEN
 ```
 
-Если Claude Code запущен из другого терминала, экспортируйте DIAFILM_URL и DIAFILM_TOKEN и там. Синтаксис команд может отличаться в зависимости от версии Claude Code.
+Флаги `--env` записывают адрес и ключ в настройки Claude Code, поэтому подключение работает из любого окна терминала. Если передавать их только через `export` (как делалось раньше), то в новом окне терминала сервер не получит ключ и Claude Code покажет лишь `Failed to connect — CONNECTION_CLOSED`. Флаг `--scope user` делает сервер доступным из любой папки; без него он привязывается к папке, где выполнена команда. Имя сервера (`diafilm`) должно стоять до `--env`. Ключ хранится в настройках Claude Code (`~/.claude.json`), а не в проекте. Синтаксис команд может отличаться в зависимости от версии Claude Code (проверено на 2.1.350).
 
 ### Прямой remote MCP
 
