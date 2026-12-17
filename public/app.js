@@ -6,7 +6,7 @@ function setLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 let favorites=new Set(getLocal('dia-favorites',[])),progress=getLocal('dia-progress',{}); muted=getLocal('dia-muted',false);
 function toast(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').classList.add('visible');toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3500)}
 let motionPaused=false; // Opening a living story is an intentional request for animation.
-function all(){return [...psychologyStories,...seriesStories,...newStories,...animatedStories,...teenStories,...longStories,...stories,...cloud,...custom]}
+function all(){return [...psychologyStories,...moreStories,...seriesStories,...newStories,...animatedStories,...teenStories,...longStories,...stories,...cloud,...custom]}
 function ageMatches(value,filter){if(!filter)return true;const m=String(value).match(/\d+/g);if(!m)return false;const lo=Number(m[0]),hi=String(value).includes('+')?99:Number(m[1]||m[0]);const range=filter.match(/\d+/g).map(Number);return hi>=range[0]&&lo<=(range[1]||99)}
 function render(){
  $('favTab').textContent=favoritesOnly?'Все сказки':'♡ Избранное';
