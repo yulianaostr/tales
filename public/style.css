@@ -155,3 +155,9 @@
  #slide.long.teen:not(.custom) #frameText{font:clamp(17px,4.7vw,22px)/1.62 Georgia,serif}
  #slide.long.teen:not(.custom) #paper{padding:22px 24px 28px}
 }
+/* Optional family reflection after the last chapter, never interrupts reading. */
+#reflection{width:100%;margin-top:1.2cqw;border:1px solid #ae9369;border-radius:8px;padding:.7cqw 1cqw;font:1.35cqw/1.45 system-ui,sans-serif;background:#f4e5c4;color:#5a3b25;text-align:left;flex:none}
+#reflection summary{cursor:pointer;font-weight:650;line-height:1.5}
+#reflection ul{padding-left:1.7em;margin:.7em 0 .25em}
+#reflection li{margin:.5em 0}
+@media(orientation:portrait) and (max-width:780px){#reflection{padding:12px 14px;font-size:15px;margin-top:24px}#reflection summary{min-height:32px}}
